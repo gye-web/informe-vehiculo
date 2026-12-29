@@ -1,7 +1,7 @@
 // Servicio que guarda la app en el dispositivo para que abra sin internet.
 // Estrategia: se responde al tiro con lo guardado y, si hay internet, se actualiza en segundo plano
 // (la versión nueva se ve la siguiente vez que se abre la app).
-const VERSION = 'informe-vehiculo-c4afd60818';
+const VERSION = 'informe-vehiculo-477c2cec13';
 const BASICOS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

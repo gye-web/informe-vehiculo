@@ -464,12 +464,21 @@ function generar(){
   guardadoOk=true;botones();
   aviso(ok?`Informe ${inf.id} guardado`:'No se pudo guardar en este navegador (poco espacio: prueba con menos fotos); aún puedes descargar el PDF');
 }
+// Guarda un PDF. Dentro del visor de Claude usa su descarga; en cualquier otro lugar
+// (sitio instalado, Windows, navegador) lo descarga directamente a la carpeta de descargas.
+async function guardarPdf(nombre,bytes){
+  let dl=null;
+  try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}
+  if(dl){await dl.save({filename:nombre,data:bytes});return}
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  const a=document.createElement('a');a.href=url;a.download=nombre;a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
+  aviso(`PDF descargado: ${nombre} (revisa la carpeta de descargas)`);
+}
 async function descargar(d){
-  try{
-    const dl=window.claude?await window.claude.use('downloads'):null;
-    if(!dl){aviso('La descarga no está disponible en esta vista.');return}
-    await dl.save({filename:`${d.id}.pdf`,data:pdfBytes(d)});
-  }catch(e){if(!e||e.code!=='declined')aviso('No se pudo guardar el PDF.')}
+  try{await guardarPdf(`${d.id}.pdf`,pdfBytes(d))}
+  catch(e){if(!e||e.code!=='declined')aviso('No se pudo guardar el PDF.')}
 }
 
 function lista(){
@@ -2474,11 +2483,8 @@ function otGenerar(){
   aviso(ok?`Orden ${ot.id} guardada`:'No se pudo guardar en este navegador; aún puedes descargar el PDF');
 }
 async function otDescargar(o){
-  try{
-    const dl=window.claude?await window.claude.use('downloads'):null;
-    if(!dl){aviso('La descarga no está disponible en esta vista.');return}
-    await dl.save({filename:`${o.id}.pdf`,data:pdfOrdenBytes(o)});
-  }catch(e){if(!e||e.code!=='declined')aviso('No se pudo guardar el PDF.')}
+  try{await guardarPdf(`${o.id}.pdf`,pdfOrdenBytes(o))}
+  catch(e){if(!e||e.code!=='declined')aviso('No se pudo guardar el PDF.')}
 }
 function otLista(){
   const cont=$('ot-lista'),l=otLeer().sort((a,b)=>b.creado-a.creado);
